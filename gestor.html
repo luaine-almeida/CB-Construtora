@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CB Construtora · Painel do gestor</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: faixa amarela da marca CB no topo, abas, conteúdo em cartões que empilham no celular. Amarelo CB, preto e o traço vermelho do logo. */
+:root{
+  --bg:#F1F0EB; --surface:#FFFFFF; --soft:#F7F6F2; --ink:#1C1E21; --muted:#62666C; --line:#DCD9CF;
+  --accent:#F7BD11; --accent-ink:#7A5600; --on-accent:#141414; --brand-red:#E52421;
+  --head:#F7BD11; --head-ink:#141414;
+  --ok:#21794A; --ok-bg:#E3F1E8; --warn:#A35E00; --warn-bg:#FBEBD2; --bad:#B0302A; --bad-bg:#F8E0DE; --idle-bg:#ECEBE6;
+  --font-display:"Montserrat","Arial Black",sans-serif;
+  --font-tab:"Barlow Condensed","Arial Narrow",sans-serif;
+  --font-body:"Barlow","Segoe UI",system-ui,sans-serif;
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141618; --surface:#1D2023; --soft:#23272B; --ink:#ECEBE6; --muted:#9A9EA5; --line:#30353A;
+    --accent:#F7BD11; --accent-ink:#F7C93A; --on-accent:#141414; --brand-red:#F0453F;
+    --head:#F7BD11; --head-ink:#141414;
+    --ok:#5BC48A; --ok-bg:#16301F; --warn:#F0A945; --warn-bg:#35270F; --bad:#F07A72; --bad-bg:#3A1A18; --idle-bg:#272B2F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141618; --surface:#1D2023; --soft:#23272B; --ink:#ECEBE6; --muted:#9A9EA5; --line:#30353A;
+  --accent:#F7BD11; --accent-ink:#F7C93A; --on-accent:#141414; --brand-red:#F0453F;
+  --head:#F7BD11; --head-ink:#141414;
+  --ok:#5BC48A; --ok-bg:#16301F; --warn:#F0A945; --warn-bg:#35270F; --bad:#F07A72; --bad-bg:#3A1A18; --idle-bg:#272B2F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num,td,.tile b,input[type=time]{font-variant-numeric:tabular-nums}
+
+/* Cabeçalho */
+.top{background:var(--head);color:var(--head-ink)}
+.top-in{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:12px}
+.logo{width:56px;height:56px;border-radius:50%;display:block;box-shadow:0 0 0 2px #141414}
+.brand h1{font-size:22px;font-weight:900;line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.brand h1 i{font-style:normal;color:var(--brand-red)}
+.brand small{display:block;font-size:13px;font-weight:600;opacity:.78;margin-top:4px;font-family:var(--font-body)}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs a{color:var(--head-ink);text-decoration:none;opacity:.7;padding:10px 14px 12px;font-family:var(--font-tab);font-size:17px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current="page"]{opacity:1;border-bottom-color:var(--brand-red)}
+.tabs a:focus-visible{outline-color:#141414}
+.hazard{height:6px;background:repeating-linear-gradient(-45deg,#141414 0 12px,var(--accent) 12px 24px)}
+
+main{max-width:1180px;margin:0 auto;padding:20px;display:grid;gap:18px}
+.banner{border-radius:var(--r);padding:10px 14px;background:var(--warn-bg);color:var(--warn);font-weight:500}
+.banner.bad{background:var(--bad-bg);color:var(--bad)}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .grow{flex:1}
+.field{display:grid;gap:4px}
+.field>span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],input[type=tel],input[type=password],select,textarea{
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;min-width:0}
+input:disabled,select:disabled{opacity:.6}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(.96)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:14px}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;border-left:5px solid var(--line)}
+.tile span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.tile b{display:block;font-family:var(--font-display);font-size:26px;line-height:1.2;font-weight:800}
+.tile small{color:var(--muted)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.bad{border-left-color:var(--bad)} .tile.acc{border-left-color:var(--accent)} .tile.red{border-left-color:var(--brand-red)}
+
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.idle{background:var(--idle-bg);color:var(--muted)}
+.pill.live{background:var(--accent);color:var(--on-accent)}
+
+/* Cartões de ponto */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px;align-content:start}
+.card-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card-h h3{font-size:18px;font-weight:800;line-height:1.15}
+.card-h p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.times label{display:grid;gap:3px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.times input{padding:6px 4px;font-size:15px;width:100%;text-align:center}
+.times input::-webkit-calendar-picker-indicator{display:none}
+.card-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card-f select{flex:1;min-width:120px}
+.card-f input[type=text]{flex:2;min-width:140px}
+.sum{font-size:13px;color:var(--muted)}
+.sum b{color:var(--ink)}
+
+/* Tabelas */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.panel-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-h h2{font-size:19px;font-weight:800}
+.panel-b{padding:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--soft)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--soft)}
+tr.total td{font-weight:700;background:var(--soft)}
+.detail td{background:var(--soft);padding:0}
+.detail table{font-size:13px}
+.detail th{background:transparent}
+.muted{color:var(--muted)}
+.strong{font-weight:700}
+.caret{display:inline-block;width:14px;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:18px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.rowedit{display:grid;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.rowedit:last-child{border-bottom:none}
+.rowedit .line{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rowedit .line>*{flex:1;min-width:120px}
+.rowedit .line>.btn,.rowedit .line>.pill{flex:0 0 auto;min-width:0}
+.inactive{opacity:.6}
+.confirm{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--bad);font-weight:600}
+
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week label{display:grid;gap:3px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
+.week input{text-align:center;padding:6px 2px}
+.form{display:grid;gap:12px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.check{display:flex;gap:8px;align-items:center;font-weight:500}
+.check input{width:18px;height:18px}
+.hol{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.hol:last-child{border-bottom:none}
+.hol .d{width:96px;font-weight:600}
+.hol .n{flex:1}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:6px}
+.gps{font-size:11px;font-weight:600;text-align:center;line-height:1.2;color:var(--muted);text-decoration:none}
+.gps.ok{color:var(--ok)} .gps.warn{color:var(--warn)} .gps.bad{color:var(--bad)}
+a.gps:hover{text-decoration:underline}
+.gpsrow{margin-top:-6px}
+td .gps{display:block;text-align:left}
+.status{padding:2px 0}
+.copybox{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-size:12px}
+@media (max-width:520px){
+  main{padding:14px}
+  .cards{grid-template-columns:1fr}
+  .top-in{padding:12px 14px 0}
+  .tabs a{padding:8px 10px 10px;font-size:15px}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.chip{transition:filter .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><img class="logo" src="assets/logo.png" alt="Logo CB Construtora" width="56" height="56"><div><h1>CB <i>/</i> Painel do gestor</h1><small>CB Construtora · Península de Maraú – BA</small></div></div>
+    <nav class="tabs" id="tabs" aria-label="Seções">
+      <a href="#ponto">Ponto do dia</a>
+      <a href="#folha">Folha</a>
+      <a href="#cadastros">Obras e equipe</a>
+      <a href="#regras">Regras</a>
+    </nav>
+  </div>
+  <div class="hazard" aria-hidden="true"></div>
+</header>
+<main id="app"><div class="empty">Carregando os dados da obra…</div></main>
+
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const DIAS_L=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const FUNCOES=["Pedreiro","Mestre de obras","Encarregado","Servente","Carpinteiro","Armador","Eletricista","Encanador","Pintor","Azulejista","Outro"];
+const PAG={diaria:"Diária",hora:"Por hora",mensal:"Mensal"};
+const STATUS={presente:"Presente",falta:"Falta",justificada:"Falta justificada",folga:"Folga"};
+const BRL=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const hoje=()=>iso(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>parse(s).getDay();
+const fmtData=s=>{const d=parse(s);return pad(d.getDate())+"/"+pad(d.getMonth()+1)};
+const fmtDataL=s=>{const d=parse(s);return DIAS_L[d.getDay()]+", "+pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()};
+const agora=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const min=t=>{if(!t||!/^\d{1,2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return h*60+m};
+const fmtH=m=>{if(!m)return "0h";const s=m<0?"-":"";m=Math.abs(Math.round(m));const h=Math.floor(m/60),r=m%60;return s+h+"h"+(r?pad(r):"")};
+const novoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const money=v=>BRL.format(v||0);
+const num=(v,d=0)=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:d};
+
+function h(tag,props,...kids){
+  const el=document.createElement(tag);let val;
+  if(props)for(const [k,v] of Object.entries(props)){
+    if(v==null||v===false)continue;
+    if(k==="class")el.className=v;
+    else if(k==="value")val=v;
+    else if(k.startsWith("on")&&typeof v==="function")el.addEventListener(k.slice(2),v);
+    else if(k==="checked"||k==="disabled"||k==="selected")el[k]=!!v;
+    else el.setAttribute(k,v===true?"":String(v));
+  }
+  for(const c of kids.flat(9)){if(c==null||c===false)continue;el.append(c instanceof Node?c:document.createTextNode(String(c)))}
+  if(val!==undefined)el.value=val;
+  return el;
+}
+
+/* ---------- regras padrão (CLT construção, 44h) ---------- */
+const DEF_CFG={
+  jornada:{"1":9,"2":9,"3":9,"4":9,"5":8,"6":0},
+  padrao:{ent:"07:00",alm:"12:00",vol:"13:00",sai:"17:00",saiSex:"16:00"},
+  he50:50,he100:100,tolerancia:10,divisor:220,descontarAtrasos:true,
+  feriados:[
+    {data:"2026-12-25",nome:"Natal"},{data:"2027-01-01",nome:"Confraternização Universal"},
+    {data:"2027-03-26",nome:"Sexta-feira Santa"},{data:"2027-04-21",nome:"Tiradentes"},
+    {data:"2027-05-01",nome:"Dia do Trabalho"},{data:"2027-05-27",nome:"Corpus Christi"},
+    {data:"2027-07-02",nome:"Independência da Bahia"},{data:"2027-09-07",nome:"Independência do Brasil"},
+    {data:"2027-10-12",nome:"Nossa Senhora Aparecida"},{data:"2027-11-02",nome:"Finados"},
+    {data:"2027-11-15",nome:"Proclamação da República"},{data:"2027-11-20",nome:"Consciência Negra"},
+    {data:"2027-12-25",nome:"Natal"}
+  ]
+};
+
+/* ---------- estado ---------- */
+const S={
+  db:null,mode:"loading",obras:new Map(),equipe:new Map(),cfgDoc:null,pontos:new Map(),
+  loaded:{obras:false,equipe:false,cfg:false,pontos:false},
+  canWrite:true,canEdit:true,erro:"",aviso:"",
+  view:"ponto",dia:hoje(),obraF:"todas",
+  per:"quinzena",ini:"",fim:"",folhaObra:"todas",busca:"",abertos:new Set(),
+  confirmDel:null,copyText:null
+};
+try{const p=localStorage.getItem("cb-per");if(p)S.per=p}catch(e){}
+
+function cfg(){
+  const c=Object.assign({},DEF_CFG,S.cfgDoc||{});
+  c.jornada=Object.assign({},DEF_CFG.jornada,(S.cfgDoc&&S.cfgDoc.jornada)||{});
+  c.padrao=Object.assign({},DEF_CFG.padrao,(S.cfgDoc&&S.cfgDoc.padrao)||{});
+  c.feriados=Array.isArray(c.feriados)?c.feriados:[];
+  return c;
+}
+const obrasAtivas=()=>[...S.obras.entries()].filter(([,o])=>o.status!=="concluida").sort((a,b)=>String(a[1].nome).localeCompare(String(b[1].nome)));
+const obrasTodas=()=>[...S.obras.entries()].sort((a,b)=>String(a[1].nome).localeCompare(String(b[1].nome)));
+const equipeOrd=()=>[...S.equipe.entries()].sort((a,b)=>String(a[1].nome).localeCompare(String(b[1].nome)));
+const nomeObra=id=>(S.obras.get(id)||{}).nome||"Sem obra";
+
+/* ---------- cálculo de jornada e pagamento ---------- */
+function mediaJornada(c){const v=[1,2,3,4,5,6].map(d=>num(c.jornada[d])).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:8.8}
+function valorHora(f,c){
+  const v=num(f.valor);
+  if(f.pagamento==="hora")return v;
+  if(f.pagamento==="mensal")return v/(num(c.divisor,220)||220);
+  return v/mediaJornada(c);
+}
+function trabalhado(p){
+  const e=min(p.ent),s=min(p.sai);if(e==null||s==null)return null;
+  let t=s-e;if(t<0)t+=1440;
+  const a=min(p.alm),v=min(p.vol);
+  if(a!=null&&v!=null){let pa=v-a;if(pa<0)pa+=1440;t-=pa}
+  return Math.max(0,t);
+}
+function feriadoDe(d,c){return c.feriados.find(x=>x.data===d)}
+function calcDia(d,p,f,c){
+  const wd=dow(d),fer=feriadoDe(d,c);
+  const prev=(fer||wd===0)?0:Math.round(num(c.jornada[wd])*60);
+  const r={d,prev,trab:0,normal:0,he50:0,he100:0,atraso:0,falta:0,aberto:false,semReg:!p,base:0,valHE:0,desc:0,status:p?(p.status||"presente"):null,esp:fer?fer.nome:(wd===0?"Domingo":"")};
+  if(!p)return r;
+  const vh=valorHora(f,c),tol=num(c.tolerancia,10);
+  if(r.status==="falta"){
+    if(prev>0){r.falta=1;if(f.pagamento==="mensal")r.desc=num(f.valor)/30}
+    return r;
+  }
+  if(r.status!=="presente")return r;
+  const t=trabalhado(p);
+  if(t==null){r.aberto=!!(p.ent);return r}
+  r.trab=t;
+  if(prev===0){ if(fer||wd===0)r.he100=t; else r.he50=t; }
+  else{
+    r.normal=Math.min(t,prev);
+    const ex=t-prev;
+    if(ex>tol)r.he50=ex; else if(-ex>tol)r.atraso=-ex;
+    const pagoNormal=r.atraso?t:prev;
+    if(f.pagamento==="diaria"){r.base=num(f.valor);if(c.descontarAtrasos&&r.atraso)r.desc=r.atraso/60*vh}
+    else if(f.pagamento==="hora"){r.base=Math.min(pagoNormal,prev)/60*vh}
+    else if(c.descontarAtrasos&&r.atraso){r.desc=r.atraso/60*vh}
+  }
+  r.valHE=r.he50/60*vh*(1+num(c.he50)/100)+r.he100/60*vh*(1+num(c.he100)/100);
+  return r;
+}
+function diasEntre(a,b){const out=[];let d=a;let g=0;while(d<=b&&g<400){out.push(d);d=addDays(d,1);g++}return out}
+function resumo(fid,f,ini,fim,obraF,c){
+  const R={gps:0,dias:[],trabDias:0,trab:0,normal:0,he50:0,he100:0,atraso:0,faltas:0,abertos:0,base:0,valHE:0,desc:0,total:0,algum:false};
+  const ds=diasEntre(ini,fim);
+  for(const d of ds){
+    const p=S.pontos.get(d+"_"+fid);
+    if(obraF!=="todas"&&(!p||p.obraId!==obraF))continue;
+    const r=calcDia(d,p,f,c);R.dias.push(r);
+    if(p)for(const k of ["ent","alm","vol","sai"]){const g=gpsDe(p,k);if(g&&g.alerta)R.gps++}
+    if(p)R.algum=true;
+    if(r.trab>0)R.trabDias++;
+    R.trab+=r.trab;R.normal+=r.normal;R.he50+=r.he50;R.he100+=r.he100;R.atraso+=r.atraso;R.faltas+=r.falta;R.abertos+=r.aberto?1:0;
+    R.base+=r.base;R.valHE+=r.valHE;R.desc+=r.desc;
+  }
+  if(f.pagamento==="mensal"&&obraF==="todas"){R.base=num(f.valor)/30*Math.min(ds.length,30)}
+  R.total=R.base+R.valHE-R.desc;
+  return R;
+}
+function periodo(){
+  const t=parse(hoje());const y=t.getFullYear(),m=t.getMonth(),d=t.getDate();
+  const seg=new Date(t);seg.setDate(d-((t.getDay()+6)%7));
+  const fimMes=(yy,mm)=>new Date(yy,mm+1,0);
+  switch(S.per){
+    case "semana":return{ini:iso(seg),fim:addDays(iso(seg),6),nome:"Semana atual"};
+    case "semana-ant":{const s=addDays(iso(seg),-7);return{ini:s,fim:addDays(s,6),nome:"Semana passada"}}
+    case "quinzena-ant":{
+      if(d>15)return{ini:iso(new Date(y,m,1)),fim:iso(new Date(y,m,15)),nome:"Quinzena passada"};
+      return{ini:iso(new Date(y,m-1,16)),fim:iso(fimMes(y,m-1)),nome:"Quinzena passada"};
+    }
+    case "mes":return{ini:iso(new Date(y,m,1)),fim:iso(fimMes(y,m)),nome:"Mês atual"};
+    case "mes-ant":return{ini:iso(new Date(y,m-1,1)),fim:iso(fimMes(y,m-1)),nome:"Mês passado"};
+    case "custom":{const a=S.ini||iso(seg),b=S.fim||hoje();return a<=b?{ini:a,fim:b,nome:"Personalizado"}:{ini:b,fim:a,nome:"Personalizado"}}
+    default:return d<=15?{ini:iso(new Date(y,m,1)),fim:iso(new Date(y,m,15)),nome:"Quinzena atual"}:{ini:iso(new Date(y,m,16)),fim:iso(fimMes(y,m)),nome:"Quinzena atual"};
+  }
+}
+
+/* ---------- conexão com a planilha ---------- */
+const API=(window.CB_CONFIG&&window.CB_CONFIG.API_URL)||"";
+const APIOK=!!API&&API.indexOf("COLE")<0;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let SENHA=LS.get("cb-senha","");
+async function api(action,dados){
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),30000);
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,senha:SENHA},dados||{})),signal:ctrl.signal});
+    const j=await r.json();
+    if(!j.ok){const e=new Error(j.erro||"Erro");e.senha=!!j.senha;throw e}
+    return j;
+  }finally{clearTimeout(t)}
+}
+
+/* fila de gravação: uma por registro, sempre a versão mais nova */
+const fila=new Map(),ocupado=new Set();
+function gravar(chave,acao,dados,mesclar){
+  const atual=fila.get(chave);
+  if(mesclar&&atual)dados=Object.assign({},atual.dados,{patch:Object.assign({},atual.dados.patch,dados.patch)});
+  fila.set(chave,{acao,dados});S.salvando=true;agendar();esvaziar(chave);
+}
+async function esvaziar(chave){
+  if(ocupado.has(chave)||!fila.has(chave))return;
+  const {acao,dados}=fila.get(chave);fila.delete(chave);ocupado.add(chave);
+  try{await api(acao,dados)}
+  catch(e){
+    if(e.senha){S.login=true;S.erro="A senha do gestor mudou. Entre de novo."}
+    else S.erro="Não consegui salvar uma alteração ("+e.message+"). Confira a internet e toque em Atualizar.";
+  }
+  finally{ocupado.delete(chave);if(fila.has(chave))esvaziar(chave);else if(!fila.size&&!ocupado.size){S.salvando=false;S.salvoEm=new Date()}agendar()}
+}
+function dbErro(){}
+
+function setPonto(fid,patch){
+  const f=S.equipe.get(fid)||{};
+  const id=S.dia+"_"+fid;
+  const cur=S.pontos.get(id)||{id,data:S.dia,funcId:fid,obraId:f.obraId||"",ent:"",alm:"",vol:"",sai:"",status:"presente",obs:""};
+  const extra={};
+  if(!S.pontos.has(id))extra.obraId=cur.obraId;
+  for(const k of ["ent","alm","vol","sai"])if(k in patch)extra["gps_"+k]=JSON.stringify({gestor:1});
+  const nxt=Object.assign({},cur,patch,extra);
+  S.pontos.set(id,nxt);
+  gravar("p:"+id,"gPonto",{id,patch:Object.assign({},extra.obraId!=null?{obraId:extra.obraId,status:nxt.status}:{},patch)},true);
+  agendar();
+}
+function limparPonto(fid){const id=S.dia+"_"+fid;S.pontos.delete(id);fila.delete("p:"+id);gravar("d:"+id,"gApagar",{tabela:"pontos",id});agendar()}
+function setObra(id,o){o=Object.assign({},o,{id});S.obras.set(id,o);gravar("o:"+id,"gSalvar",{tabela:"obras",item:o});agendar()}
+function setFunc(id,f){f=Object.assign({},f,{id});S.equipe.set(id,f);gravar("f:"+id,"gSalvar",{tabela:"equipe",item:Object.assign({},f,{ativo:f.ativo===false?"false":"true"})});agendar()}
+function apagarItem(tabela,id){(tabela==="obras"?S.obras:S.equipe).delete(id);fila.delete((tabela==="obras"?"o:":"f:")+id);gravar("d:"+tabela+id,"gApagar",{tabela,id});agendar()}
+function setCfg(patch){const n=Object.assign({},cfg(),patch);S.cfgDoc=n;gravar("cfg","gRegras",{regras:n});agendar()}
+
+/* ---------- carregar dados ---------- */
+let rangeKey="",carregando=false;
+function intervalo(){const p=periodo();return{a:S.dia<p.ini?S.dia:p.ini,b:S.dia>p.fim?S.dia:p.fim}}
+function garantirPontos(){
+  if(S.login||!APIOK)return;
+  const {a,b}=intervalo();const key=a+"|"+b;
+  if(key===rangeKey)return;rangeKey=key;carregar();
+}
+async function carregar(manual){
+  if(carregando||!APIOK||S.login)return;
+  if(fila.size||ocupado.size){setTimeout(()=>carregar(manual),1500);return}
+  carregando=true;if(manual){S.atualizando=true;agendar()}
+  const {a,b}=intervalo();
+  try{
+    const j=await api("gCarregar",{ini:a,fim:b});
+    if(fila.size||ocupado.size){carregando=false;setTimeout(()=>carregar(manual),1500);return}
+    S.obras=new Map(j.obras.map(o=>[o.id,o]));
+    S.equipe=new Map(j.equipe.map(f=>[f.id,Object.assign({},f,{ativo:f.ativo!=="false",valor:num(f.valor)})]));
+    S.pontos=new Map(j.pontos.map(p=>[p.id,p]));
+    S.cfgDoc=j.regras||null;
+    for(const k in S.loaded)S.loaded[k]=true;
+    S.atualizadoEm=new Date();S.horaServidor=j.hora;
+    if(S.erro&&S.erro.startsWith("Não consegui carregar"))S.erro="";
+  }catch(e){
+    if(e.senha){S.login=true;S.erroLogin="Senha incorreta.";SENHA="";LS.set("cb-senha",null)}
+    else S.erro="Não consegui carregar os dados da planilha ("+e.message+"). Confira a internet e toque em Atualizar.";
+    for(const k in S.loaded)S.loaded[k]=true;
+  }
+  carregando=false;S.atualizando=false;agendar();
+}
+setInterval(()=>{if(document.visibilityState==="visible"&&S.view==="ponto")carregar()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!S.login)carregar()});
+
+async function entrar(senha){
+  S.entrando=true;S.erroLogin="";agendar();
+  SENHA=senha;
+  try{await api("gLogin");LS.set("cb-senha",SENHA);S.login=false;rangeKey="";garantirPontos()}
+  catch(e){S.erroLogin=e.senha?"Senha incorreta.":"Não consegui falar com a planilha ("+e.message+").";SENHA=""}
+  S.entrando=false;agendar();
+}
+function sair(){SENHA="";LS.set("cb-senha",null);S.login=true;S.obras=new Map();S.equipe=new Map();S.pontos=new Map();rangeKey="";agendar()}
+
+function iniciar(){
+  lerHash();
+  if(!APIOK){S.semConfig=true}
+  else if(!SENHA){S.login=true}
+  for(const k in S.loaded)S.loaded[k]=!!(S.login||S.semConfig);
+  agendar();
+}
+
+/* ---------- GPS ---------- */
+function gpsDe(p,k){
+  if(!p||!p[k])return null;
+  let g={};try{g=JSON.parse(p["gps_"+k]||"{}")}catch(e){}
+  if(g.gestor)return{cls:"idle",txt:"pelo gestor",alerta:false};
+  let pre=g.off?"sem internet · ":"";
+  if(g.sem||g.lat==null)return{cls:"warn",txt:pre+"sem GPS",alerta:true};
+  if(g.dist===""||g.dist==null)return{cls:"idle",txt:pre+"obra sem local",alerta:false,g};
+  const d=Number(g.dist),r=Number(g.raio)||300;
+  const dt=d>=1000?(d/1000).toFixed(1).replace(".",",")+" km":d+" m";
+  return d>r?{cls:"bad",txt:pre+"longe · "+dt,alerta:true,g}:{cls:"ok",txt:pre+"na obra",alerta:false,g};
+}
+function mapaLink(g){return g&&g.lat!=null?"https://www.google.com/maps?q="+encodeURIComponent(g.lat+","+g.lng):null}
+function linkEquipe(fid){
+  const base=location.href.split("#")[0].split("?")[0].replace(/gestor\.html$/,"");
+  return base+(fid?"?p="+encodeURIComponent(fid):"");
+}
+function zap(tel,txt){
+  const n=String(tel||"").replace(/\D/g,"");
+  const num=n?(n.length<=11?"55"+n:n):"";
+  return "https://wa.me/"+num+"?text="+encodeURIComponent(txt);
+}
+
+/* ---------- render ---------- */
+let rq=0;
+function agendar(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
+function lerHash(){const v=(location.hash||"").slice(1);S.view=["ponto","folha","cadastros","regras"].includes(v)?v:"ponto"}
+window.addEventListener("hashchange",()=>{lerHash();S.confirmDel=null;S.copyText=null;agendar()});
+
+function render(){
+  for(const a of document.querySelectorAll("#tabs a"))a.setAttribute("aria-current",a.getAttribute("href")==="#"+S.view?"page":"false");
+  garantirPontos();
+  const ae=document.activeElement;
+  const foco=ae&&ae.id?{id:ae.id,val:("value" in ae)?ae.value:null,ss:ae.selectionStart,se:ae.selectionEnd}:null;
+  const app=document.getElementById("app");
+  const parts=[];
+  if(S.erro)parts.push(h("div",{class:"banner bad",role:"alert"},S.erro," ",h("button",{class:"btn sm ghost",onclick:()=>{S.erro="";agendar()}},"Fechar")));
+  if(S.aviso)parts.push(h("div",{class:"banner"},S.aviso));
+  if(S.semConfig)parts.push(vSemConfig());
+  else if(S.login)parts.push(vLogin());
+  else{
+    parts.push(barraStatus());
+    const carregado=Object.values(S.loaded).every(Boolean)||S.obras.size||S.equipe.size;
+    if(!carregado)parts.push(h("div",{class:"empty"},"Carregando os dados da planilha…"));
+    else if(S.view==="folha")parts.push(vFolha());
+    else if(S.view==="cadastros")parts.push(vCadastros());
+    else if(S.view==="regras")parts.push(vRegras());
+    else parts.push(vPonto());
+  }
+  app.replaceChildren(...parts);
+  if(foco){const el=document.getElementById(foco.id);if(el){if(foco.val!=null&&el.value!==foco.val&&el.tagName!=="SELECT")el.value=foco.val;el.focus({preventScroll:true});try{if(foco.ss!=null)el.setSelectionRange(foco.ss,foco.se)}catch(e){}}}
+}
+
+/* ---------- Ponto do dia ---------- */
+function estadoDia(p){
+  if(!p)return["idle","Sem registro"];
+  const st=p.status||"presente";
+  if(st==="falta")return["bad","Falta"];
+  if(st==="justificada")return["warn","Falta justificada"];
+  if(st==="folga")return["idle","Folga"];
+  if(p.sai)return["ok","Encerrado"];
+  if(p.alm&&!p.vol)return["warn","No almoço"];
+  if(p.ent)return["live","Em obra"];
+  return["idle","Sem registro"];
+}
+function proximo(p){
+  if(!p||!p.ent)return["ent","Registrar entrada"];
+  if(!p.alm)return["alm","Saída p/ almoço"];
+  if(!p.vol)return["vol","Volta do almoço"];
+  if(!p.sai)return["sai","Registrar saída"];
+  return[null,"Dia fechado"];
+}
+function vPonto(){
+  const c=cfg();
+  const lista=equipeOrd().filter(([id,f])=>f.ativo!==false&&(S.obraF==="todas"||f.obraId===S.obraF||((S.pontos.get(S.dia+"_"+id)||{}).obraId===S.obraF)));
+  const wd=dow(S.dia),fer=feriadoDe(S.dia,c),prev=(fer||wd===0)?0:num(c.jornada[wd]);
+  let em=0,enc=0,fal=0,sem=0;
+  for(const [id] of lista){const k=estadoDia(S.pontos.get(S.dia+"_"+id))[1];if(k==="Em obra"||k==="No almoço")em++;else if(k==="Encerrado")enc++;else if(k.startsWith("Falta"))fal++;else if(k==="Sem registro")sem++}
+  const semReg=lista.filter(([id])=>!S.pontos.get(S.dia+"_"+id));
+  const ro=!S.canWrite;
+
+  const head=h("div",{class:"bar"},
+    h("label",{class:"field"},h("span",null,"Dia"),h("input",{type:"date",id:"dia",value:S.dia,onchange:e=>{if(e.target.value){S.dia=e.target.value;agendar()}}})),
+    h("div",{class:"field grow"},h("span",null,"Jornada prevista"),h("div",{class:"strong"},
+      fmtDataL(S.dia)+" · "+(fer?"Feriado: "+fer.nome+" (horas a 100%)":wd===0?"Domingo (horas a 100%)":prev?fmtH(prev*60)+" de trabalho":"Sem jornada (horas a "+c.he50+"%)"))),
+    h("button",{class:"btn",onclick:()=>{S.dia=addDays(S.dia,-1);agendar()},"aria-label":"Dia anterior"},"‹ Anterior"),
+    h("button",{class:"btn",onclick:()=>{S.dia=hoje();agendar()}},"Hoje"),
+    h("button",{class:"btn",onclick:()=>{S.dia=addDays(S.dia,1);agendar()},"aria-label":"Próximo dia"},"Próximo ›"));
+
+  const chips=h("div",{class:"chips",role:"group","aria-label":"Filtrar por obra"},
+    h("button",{class:"chip","aria-pressed":S.obraF==="todas"?"true":"false",onclick:()=>{S.obraF="todas";agendar()}},"Todas as obras"),
+    obrasAtivas().map(([id,o])=>h("button",{class:"chip","aria-pressed":S.obraF===id?"true":"false",onclick:()=>{S.obraF=id;agendar()}},o.nome||"Obra sem nome")));
+
+  const tiles=h("div",{class:"tiles"},
+    h("div",{class:"tile acc"},h("span",null,"Em obra agora"),h("b",null,em),h("small",null,"inclui quem está no almoço")),
+    h("div",{class:"tile ok"},h("span",null,"Jornada encerrada"),h("b",null,enc)),
+    h("div",{class:"tile bad"},h("span",null,"Faltas"),h("b",null,fal)),
+    h("div",{class:"tile"},h("span",null,"Sem registro"),h("b",null,sem)));
+
+  const podePadrao=!ro&&semReg.length&&prev>0;
+  const acoes=h("div",{class:"bar"},
+    h("p",{class:"note grow"},"Toque no botão amarelo de cada pessoa para registrar o horário de agora. Os horários podem ser corrigidos à mão."),
+    h("button",{class:"btn",disabled:!podePadrao,onclick:()=>{
+      const sai=wd===5?c.padrao.saiSex:c.padrao.sai;
+      for(const [id] of semReg)setPonto(id,{ent:c.padrao.ent,alm:c.padrao.alm,vol:c.padrao.vol,sai,status:"presente"});
+    },title:prev>0?"":"Sem jornada prevista neste dia"},"Preencher horário padrão para quem está sem registro ("+semReg.length+")"));
+
+  let corpo;
+  if(!S.equipe.size){
+    corpo=h("div",{class:"panel"},h("div",{class:"empty"},h("h3",null,"Nenhuma pessoa cadastrada"),h("p",null,"Cadastre as obras e a equipe para começar a registrar o ponto."),h("a",{class:"btn primary",href:"#cadastros"},"Ir para Obras e equipe")));
+  }else if(!lista.length){
+    corpo=h("div",{class:"panel"},h("div",{class:"empty"},"Ninguém ativo nesta obra."));
+  }else{
+    corpo=h("div",{class:"cards"},lista.map(([id,f])=>cartao(id,f,c,ro)));
+  }
+  return h("section",{style:"display:grid;gap:16px"},head,chips,tiles,acoes,corpo);
+}
+function cartao(id,f,c,ro){
+  const p=S.pontos.get(S.dia+"_"+id);
+  const [cls,txt]=estadoDia(p);
+  const [prox,proxTxt]=proximo(p);
+  const st=p?(p.status||"presente"):"presente";
+  const r=calcDia(S.dia,p,f,c);
+  const campos=[["ent","Entrada"],["alm","Almoço"],["vol","Volta"],["sai","Saída"]];
+  const ausente=st!=="presente";
+  let resumoTxt=null;
+  if(p&&r.trab){resumoTxt=h("div",{class:"sum"},"Trabalhado ",h("b",null,fmtH(r.trab)),r.he50?[" · Extra 50% ",h("b",null,fmtH(r.he50))]:null,r.he100?[" · Extra 100% ",h("b",null,fmtH(r.he100))]:null,r.atraso?[" · Faltou ",h("b",null,fmtH(r.atraso))]:null)}
+  else if(p&&r.aberto)resumoTxt=h("div",{class:"sum"},"Jornada em andamento");
+  return h("article",{class:"card"},
+    h("div",{class:"card-h"},
+      h("div",null,h("h3",null,f.nome||"Sem nome"),h("p",null,(f.funcao||"")+" · "+nomeObra(p&&p.obraId?p.obraId:f.obraId))),
+      h("span",{class:"pill "+cls},txt)),
+    h("div",{class:"times"},campos.map(([k,l])=>h("label",null,l,h("input",{type:"time",id:"t-"+id+"-"+k,value:(p&&p[k])||"",disabled:ro||ausente,onchange:e=>setPonto(id,{[k]:e.target.value})})))),
+    gpsRow(p),
+    resumoTxt,
+    h("div",{class:"card-f"},
+      h("button",{class:"btn primary",disabled:ro||ausente||!prox,onclick:()=>setPonto(id,{[prox]:agora(),status:"presente"})},prox?proxTxt+" · "+agora():proxTxt),
+      p?h("button",{class:"btn ghost sm",disabled:ro,onclick:()=>limparPonto(id),title:"Apaga o registro deste dia"},"Limpar dia"):null),
+    h("div",{class:"card-f"},
+      h("select",{id:"s-"+id,"aria-label":"Situação de "+(f.nome||""),disabled:ro,value:st,onchange:e=>setPonto(id,{status:e.target.value})},Object.entries(STATUS).map(([k,v])=>h("option",{value:k},v))),
+      h("select",{id:"o-"+id,"aria-label":"Obra do dia",disabled:ro,value:(p&&p.obraId)||f.obraId||"",onchange:e=>setPonto(id,{obraId:e.target.value})},h("option",{value:""},"Sem obra"),obrasTodas().map(([oid,o])=>h("option",{value:oid},o.nome||"Obra sem nome")))),
+    h("div",{class:"card-f"},h("input",{type:"text",id:"obs-"+id,placeholder:"Observação (ex.: saiu mais cedo para o banco)",disabled:ro,value:(p&&p.obs)||"",onchange:e=>setPonto(id,{obs:e.target.value})})));
+}
+
+/* ---------- Folha ---------- */
+function vFolha(){
+  const c=cfg(),P=periodo();
+  const linhas=[];
+  for(const [id,f] of equipeOrd()){
+    if(S.busca&&!String(f.nome||"").toLowerCase().includes(S.busca.toLowerCase()))continue;
+    const R=resumo(id,f,P.ini,P.fim,S.folhaObra,c);
+    if(f.ativo===false&&!R.algum)continue;
+    if(S.folhaObra!=="todas"&&!R.algum)continue;
+    linhas.push([id,f,R]);
+  }
+  const T={gps:0,total:0,valHE:0,he:0,faltas:0,abertos:0,base:0,desc:0};
+  for(const [,,R] of linhas){T.total+=R.total;T.gps+=R.gps;T.valHE+=R.valHE;T.he+=R.he50+R.he100;T.faltas+=R.faltas;T.abertos+=R.abertos;T.base+=R.base;T.desc+=R.desc}
+
+  const filtros=h("div",{class:"bar"},
+    h("label",{class:"field"},h("span",null,"Período"),h("select",{id:"per",value:S.per,onchange:e=>{S.per=e.target.value;try{localStorage.setItem("cb-per",S.per)}catch(x){}agendar()}},
+      [["semana","Semana atual"],["semana-ant","Semana passada"],["quinzena","Quinzena atual"],["quinzena-ant","Quinzena passada"],["mes","Mês atual"],["mes-ant","Mês passado"],["custom","Escolher datas"]].map(([v,l])=>h("option",{value:v},l)))),
+    S.per==="custom"?[
+      h("label",{class:"field"},h("span",null,"De"),h("input",{type:"date",id:"ini",value:P.ini,onchange:e=>{S.ini=e.target.value;agendar()}})),
+      h("label",{class:"field"},h("span",null,"Até"),h("input",{type:"date",id:"fim",value:P.fim,onchange:e=>{S.fim=e.target.value;agendar()}}))]:null,
+    h("label",{class:"field"},h("span",null,"Obra"),h("select",{id:"fobra",value:S.folhaObra,onchange:e=>{S.folhaObra=e.target.value;agendar()}},h("option",{value:"todas"},"Todas as obras"),obrasTodas().map(([id,o])=>h("option",{value:id},o.nome||"Obra sem nome")))),
+    h("label",{class:"field grow"},h("span",null,"Buscar pessoa"),h("input",{type:"search",id:"busca",placeholder:"Nome",value:S.busca,oninput:e=>{S.busca=e.target.value;agendar()}})));
+
+  const tiles=h("div",{class:"tiles"},
+    h("div",{class:"tile acc"},h("span",null,"Total a pagar"),h("b",null,money(T.total)),h("small",null,fmtData(P.ini)+" a "+fmtData(P.fim))),
+    h("div",{class:"tile"},h("span",null,"Horas extras"),h("b",null,fmtH(T.he)),h("small",null,money(T.valHE))),
+    h("div",{class:T.faltas?"tile bad":"tile"},h("span",null,"Faltas"),h("b",null,T.faltas),h("small",null,"descontos "+money(T.desc))),
+    h("div",{class:T.abertos?"tile warn":"tile ok"},h("span",null,"Registros sem saída"),h("b",null,T.abertos),h("small",null,T.abertos?"confira antes de pagar":"tudo fechado")),
+    h("div",{class:T.gps?"tile bad":"tile ok"},h("span",null,"Alertas de GPS"),h("b",null,T.gps),h("small",null,T.gps?"longe da obra ou sem localização":"todos na obra")));
+
+  const thead=h("tr",null,h("th",null,"Pessoa"),h("th",null,"Pagamento"),h("th",{class:"r"},"Dias"),h("th",{class:"r"},"Horas normais"),h("th",{class:"r"},"Extra 50%"),h("th",{class:"r"},"Extra 100%"),h("th",{class:"r"},"Faltas"),h("th",{class:"r"},"Atrasos"),h("th",{class:"r"},"Base"),h("th",{class:"r"},"Extras R$"),h("th",{class:"r"},"Descontos"),h("th",{class:"r"},"Total"));
+  const rows=[];
+  for(const [id,f,R] of linhas){
+    const ab=S.abertos.has(id);
+    rows.push(h("tr",{class:"click",tabindex:"0",onclick:()=>{ab?S.abertos.delete(id):S.abertos.add(id);agendar()},onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ab?S.abertos.delete(id):S.abertos.add(id);agendar()}}},
+      h("td",null,h("span",{class:"caret"},ab?"▾":"▸"),h("span",{class:"strong"},f.nome||"Sem nome"),h("div",{class:"muted",style:"padding-left:14px;font-size:12px"},(f.funcao||"")+" · "+nomeObra(f.obraId)),R.abertos?h("span",{class:"pill warn",style:"margin-left:14px"},R.abertos+" sem saída"):null,R.gps?h("span",{class:"pill bad",style:"margin-left:14px"},R.gps+(R.gps>1?" alertas":" alerta")+" de GPS"):null),
+      h("td",null,PAG[f.pagamento]||"Diária",h("div",{class:"muted",style:"font-size:12px"},money(num(f.valor))+(f.pagamento==="hora"?"/h":f.pagamento==="mensal"?"/mês":"/dia"))),
+      h("td",{class:"r"},R.trabDias),h("td",{class:"r"},fmtH(R.normal)),h("td",{class:"r"},fmtH(R.he50)),h("td",{class:"r"},fmtH(R.he100)),
+      h("td",{class:"r"},R.faltas),h("td",{class:"r"},fmtH(R.atraso)),h("td",{class:"r"},money(R.base)),h("td",{class:"r"},money(R.valHE)),h("td",{class:"r"},R.desc?"−"+money(R.desc):money(0)),h("td",{class:"r strong"},money(R.total))));
+    if(ab)rows.push(h("tr",{class:"detail"},h("td",{colspan:"12"},espelho(R,f,id))));
+  }
+  rows.push(h("tr",{class:"total"},h("td",{colspan:"8"},"Total do período ("+linhas.length+" pessoas)"),h("td",{class:"r"},money(T.base)),h("td",{class:"r"},money(T.valHE)),h("td",{class:"r"},T.desc?"−"+money(T.desc):money(0)),h("td",{class:"r"},money(T.total))));
+
+  const painel=h("div",{class:"panel"},
+    h("div",{class:"panel-h"},h("h2",null,"Folha · "+P.nome),h("div",{class:"bar"},
+      h("span",{class:"note"},"Clique numa pessoa para ver o espelho de ponto."),
+      h("button",{class:"btn",onclick:()=>copiar(linhas,P)},"Copiar para planilha"))),
+    S.copyText!=null?h("div",{class:"panel-b"},h("p",{class:"note"},"Não consegui copiar sozinho. Selecione o texto abaixo e copie (Ctrl+C), depois cole no Excel ou Google Planilhas."),h("textarea",{class:"copybox",id:"copybox",readonly:true,value:S.copyText})):null,
+    linhas.length?h("div",{class:"scroll"},h("table",null,h("thead",null,thead),h("tbody",null,rows))):h("div",{class:"empty"},"Nenhum registro neste período."));
+
+  const nota=h("p",{class:"note"},"Cálculo: diaristas recebem a diária em cada dia de jornada trabalhado; a hora deles vale a diária ÷ "+mediaJornada(c).toFixed(1).replace(".",",")+"h (média da jornada). Mensalistas: salário proporcional ao período (÷30 por dia) e hora = salário ÷ "+num(c.divisor,220)+". Extras acima de "+num(c.tolerancia,10)+" min. Confira com sua contabilidade antes de fechar a folha.");
+  return h("section",{style:"display:grid;gap:16px"},filtros,tiles,painel,nota);
+}
+function espelho(R,f,fid){
+  const th=h("tr",null,["Dia","Entrada","Almoço","Volta","Saída","Trabalhado","Extras","Situação","Valor do dia"].map((t,i)=>h("th",{class:i>=5&&i!==7?"r":null},t)));
+  const rs=R.dias.map(r=>{
+    const p=S.pontos.get(r.d+"_"+fid);
+    const sit=r.semReg?(r.d>hoje()?h("span",{class:"muted"},"—"):r.prev?h("span",{class:"pill idle"},"Sem registro"):h("span",{class:"muted"},r.esp||"Sem jornada")):
+      r.status==="falta"?h("span",{class:"pill bad"},"Falta"):r.status==="justificada"?h("span",{class:"pill warn"},"Justificada"):r.status==="folga"?h("span",{class:"pill idle"},"Folga"):
+      r.aberto?h("span",{class:"pill warn"},"Sem saída"):r.atraso?h("span",{class:"pill warn"},"Atraso "+fmtH(r.atraso)):h("span",{class:"pill ok"},r.esp||"OK");
+    const val=r.base+r.valHE-r.desc;
+    return h("tr",null,
+      h("td",null,DIAS[dow(r.d)]+" "+fmtData(r.d)),
+      ["ent","alm","vol","sai"].map(k=>{const g=gpsDe(p,k);const l=g&&mapaLink(g.g);return h("td",null,(p&&p[k])||"—",g?(l?h("a",{class:"gps "+g.cls,href:l,target:"_blank",rel:"noopener"},g.txt):h("span",{class:"gps "+g.cls},g.txt)):null)}),
+      h("td",{class:"r"},r.trab?fmtH(r.trab):"—"),
+      h("td",{class:"r"},r.he50||r.he100?[r.he50?fmtH(r.he50)+" (50%)":"",r.he50&&r.he100?" + ":"",r.he100?fmtH(r.he100)+" (100%)":""].join(""):"—"),
+      h("td",null,sit,p&&p.obs?h("div",{class:"muted",style:"font-size:12px"},p.obs):null),
+      h("td",{class:"r"},f.pagamento==="mensal"&&!r.valHE&&!r.desc?"—":(r.desc&&!r.base&&!r.valHE?"−"+money(r.desc):money(val))));
+  });
+  return h("div",{class:"scroll",style:"padding:6px 12px 12px 26px"},h("table",null,h("thead",null,th),h("tbody",null,rs)));
+}
+function copiar(linhas,P){
+  const fx=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+  const hx=m=>fx(m/60);
+  const out=[["Pessoa","Função","Obra","Pagamento","Valor","Dias trabalhados","Horas normais","Extra 50% (h)","Extra 100% (h)","Faltas","Atrasos (h)","Base","Extras R$","Descontos","Total","Alertas GPS"].join("\t")];
+  for(const [,f,R] of linhas)out.push([f.nome,f.funcao,nomeObra(f.obraId),PAG[f.pagamento]||"Diária",fx(num(f.valor)),R.trabDias,hx(R.normal),hx(R.he50),hx(R.he100),R.faltas,hx(R.atraso),fx(R.base),fx(R.valHE),fx(R.desc),fx(R.total),R.gps].map(v=>String(v==null?"":v).replace(/\t|\n/g," ")).join("\t"));
+  const txt="CB Construtora — Folha "+fmtData(P.ini)+" a "+fmtData(P.fim)+"\n"+out.join("\n");
+  const fallback=()=>{S.copyText=txt;agendar()};
+  try{navigator.clipboard.writeText(txt).then(()=>{S.aviso="Tabela copiada. Cole no Excel ou no Google Planilhas.";S.copyText=null;agendar();setTimeout(()=>{if(S.aviso.startsWith("Tabela"))S.aviso="";agendar()},4000)},fallback)}catch(e){fallback()}
+}
+
+/* ---------- Cadastros ---------- */
+function confirmar(chave,acao){
+  if(S.confirmDel===chave)return h("span",{class:"confirm"},"Excluir?",h("button",{class:"btn sm danger",onclick:()=>{S.confirmDel=null;acao()}},"Sim, excluir"),h("button",{class:"btn sm",onclick:()=>{S.confirmDel=null;agendar()}},"Não"));
+  return h("button",{class:"btn sm ghost danger",disabled:!S.canEdit,onclick:()=>{S.confirmDel=chave;agendar()}},"Excluir");
+}
+function vCadastros(){
+  const ro=!S.canEdit;
+  const contaObra=id=>[...S.equipe.values()].filter(f=>f.obraId===id&&f.ativo!==false).length;
+  const obras=h("div",{class:"panel"},
+    h("div",{class:"panel-h"},h("h2",null,"Obras"),h("button",{class:"btn primary",disabled:ro,onclick:()=>{const id=novoId("o");setObra(id,{nome:"Nova obra",endereco:"",status:"andamento",lat:"",lng:"",raio:"300",criadoEm:new Date().toISOString()});setTimeout(()=>{const el=document.getElementById("on-"+id);if(el){el.focus();el.select()}},60)}},"+ Nova obra")),
+    obrasTodas().length?obrasTodas().map(([id,o])=>h("div",{class:"rowedit"+(o.status==="concluida"?" inactive":"")},
+      h("div",{class:"line"},h("input",{type:"text",id:"on-"+id,"aria-label":"Nome da obra",value:o.nome||"",disabled:ro,onchange:e=>setObra(id,Object.assign({},o,{nome:e.target.value.trim()||"Obra sem nome"}))}),
+        h("select",{id:"os-"+id,"aria-label":"Situação da obra",value:o.status||"andamento",disabled:ro,onchange:e=>setObra(id,Object.assign({},o,{status:e.target.value}))},h("option",{value:"andamento"},"Em andamento"),h("option",{value:"pausada"},"Pausada"),h("option",{value:"concluida"},"Concluída"))),
+      h("div",{class:"line"},h("input",{type:"text",id:"oe-"+id,"aria-label":"Endereço",placeholder:"Endereço ou referência",value:o.endereco||"",disabled:ro,onchange:e=>setObra(id,Object.assign({},o,{endereco:e.target.value}))}),
+        h("span",{class:"pill idle"},contaObra(id)+" na equipe"),
+        confirmar("o:"+id,()=>apagarItem("obras",id))),
+      linhaLocal(id,o)
+    )):h("div",{class:"empty"},"Nenhuma obra cadastrada ainda."));
+
+  const eq=h("div",{class:"panel"},
+    h("div",{class:"panel-h"},h("h2",null,"Equipe"),h("button",{class:"btn primary",disabled:ro,onclick:()=>{const id=novoId("f");const o=obrasAtivas()[0];setFunc(id,{nome:"",funcao:"Pedreiro",obraId:o?o[0]:"",pagamento:"diaria",valor:0,telefone:"",ativo:true,criadoEm:new Date().toISOString()});setTimeout(()=>{const el=document.getElementById("fn-"+id);if(el)el.focus()},60)}},"+ Nova pessoa")),
+    equipeOrd().length?equipeOrd().map(([id,f])=>{
+      const up=patch=>setFunc(id,Object.assign({},f,patch));
+      return h("div",{class:"rowedit"+(f.ativo===false?" inactive":"")},
+        h("div",{class:"line"},
+          h("input",{type:"text",id:"fn-"+id,"aria-label":"Nome",placeholder:"Nome completo",value:f.nome||"",disabled:ro,onchange:e=>up({nome:e.target.value.trim()})}),
+          h("select",{id:"ff-"+id,"aria-label":"Função",value:f.funcao||"Pedreiro",disabled:ro,onchange:e=>up({funcao:e.target.value})},FUNCOES.map(x=>h("option",{value:x},x))),
+          h("select",{id:"fo-"+id,"aria-label":"Obra",value:f.obraId||"",disabled:ro,onchange:e=>up({obraId:e.target.value})},h("option",{value:""},"Sem obra"),obrasTodas().map(([oid,o])=>h("option",{value:oid},o.nome||"Obra sem nome")))),
+        h("div",{class:"line"},
+          h("select",{id:"fp-"+id,"aria-label":"Forma de pagamento",value:f.pagamento||"diaria",disabled:ro,onchange:e=>up({pagamento:e.target.value})},Object.entries(PAG).map(([k,v])=>h("option",{value:k},v))),
+          h("input",{type:"number",id:"fv-"+id,min:"0",step:"0.01","aria-label":"Valor em reais",placeholder:f.pagamento==="hora"?"R$ por hora":f.pagamento==="mensal"?"Salário mensal":"R$ por dia",value:f.valor||"",disabled:ro,onchange:e=>up({valor:num(e.target.value)})}),
+          h("label",{class:"check"},h("input",{type:"checkbox",id:"fa-"+id,checked:f.ativo!==false,disabled:ro,onchange:e=>up({ativo:e.target.checked})}),"Ativo"),
+          confirmar("f:"+id,()=>apagarItem("equipe",id))),
+        linhaLink(id,f,up));
+    }):h("div",{class:"empty"},"Ninguém cadastrado ainda."));
+  return h("section",{style:"display:grid;gap:16px"},
+    ro?h("div",{class:"banner"},"Só quem edita esta página pode mudar obras e equipe. Você pode consultar."):null,
+    painelLink(),
+    S.copyText!=null?h("div",{class:"panel"},h("div",{class:"panel-b"},h("p",{class:"note"},"Copie o texto abaixo (segure o dedo em cima e escolha Copiar)."),h("textarea",{class:"copybox",id:"copybox2",readonly:true,value:S.copyText}))):null,
+    h("p",{class:"note"},"As mudanças vão para a planilha assim que você sai do campo. Pessoas inativas somem da tela da equipe e do ponto do dia, mas continuam na folha dos períodos em que trabalharam. Excluir uma pessoa não apaga os registros de ponto dela, mas ela deixa de aparecer na folha."),
+    h("div",{class:"grid2"},obras,eq));
+}
+
+/* ---------- Regras ---------- */
+function vRegras(){
+  const c=cfg(),ro=!S.canEdit;
+  const tot=[1,2,3,4,5,6].reduce((a,d)=>a+num(c.jornada[d]),0);
+  const jornada=h("div",{class:"panel"},h("div",{class:"panel-h"},h("h2",null,"Jornada semanal"),h("span",{class:tot>44?"pill warn":"pill ok"},fmtH(tot*60)+" por semana")),
+    h("div",{class:"panel-b form"},
+      h("div",{class:"week"},[1,2,3,4,5,6,0].map(d=>h("label",null,DIAS[d],h("input",{type:"number",id:"j-"+d,min:"0",max:"24",step:"0.5",value:d===0?0:num(c.jornada[d]),disabled:ro||d===0,onchange:e=>{const j=Object.assign({},c.jornada,{[d]:num(e.target.value)});setCfg({jornada:j})}})))),
+      h("p",{class:"note"},"Horas de trabalho por dia, sem contar o almoço. Domingo e feriado contam sempre como hora extra a "+c.he100+"%. Dias com 0h (ex.: sábado) pagam tudo como extra a "+c.he50+"%."),
+      h("h3",{style:"font-size:18px"},"Horário padrão"),
+      h("div",{class:"two"},
+        h("label",{class:"field"},h("span",null,"Entrada"),h("input",{type:"time",id:"pe",value:c.padrao.ent,disabled:ro,onchange:e=>setCfg({padrao:Object.assign({},c.padrao,{ent:e.target.value})})})),
+        h("label",{class:"field"},h("span",null,"Saída"),h("input",{type:"time",id:"ps",value:c.padrao.sai,disabled:ro,onchange:e=>setCfg({padrao:Object.assign({},c.padrao,{sai:e.target.value})})})),
+        h("label",{class:"field"},h("span",null,"Saída p/ almoço"),h("input",{type:"time",id:"pa",value:c.padrao.alm,disabled:ro,onchange:e=>setCfg({padrao:Object.assign({},c.padrao,{alm:e.target.value})})})),
+        h("label",{class:"field"},h("span",null,"Volta do almoço"),h("input",{type:"time",id:"pv",value:c.padrao.vol,disabled:ro,onchange:e=>setCfg({padrao:Object.assign({},c.padrao,{vol:e.target.value})})})),
+        h("label",{class:"field"},h("span",null,"Saída na sexta"),h("input",{type:"time",id:"pss",value:c.padrao.saiSex,disabled:ro,onchange:e=>setCfg({padrao:Object.assign({},c.padrao,{saiSex:e.target.value})})}))),
+      h("p",{class:"note"},"Usado no botão “Preencher horário padrão” do ponto do dia.")));
+
+  const calc=h("div",{class:"panel"},h("div",{class:"panel-h"},h("h2",null,"Horas extras e descontos")),
+    h("div",{class:"panel-b form"},
+      h("div",{class:"two"},
+        h("label",{class:"field"},h("span",null,"Extra em dia útil (%)"),h("input",{type:"number",id:"h50",min:"50",step:"5",value:c.he50,disabled:ro,onchange:e=>setCfg({he50:num(e.target.value,50)})})),
+        h("label",{class:"field"},h("span",null,"Extra domingo/feriado (%)"),h("input",{type:"number",id:"h100",min:"0",step:"5",value:c.he100,disabled:ro,onchange:e=>setCfg({he100:num(e.target.value,100)})})),
+        h("label",{class:"field"},h("span",null,"Tolerância (min/dia)"),h("input",{type:"number",id:"tol",min:"0",max:"60",value:c.tolerancia,disabled:ro,onchange:e=>setCfg({tolerancia:num(e.target.value,10)})})),
+        h("label",{class:"field"},h("span",null,"Divisor do mensalista"),h("input",{type:"number",id:"div",min:"1",value:c.divisor,disabled:ro,onchange:e=>setCfg({divisor:num(e.target.value,220)})}))),
+      h("label",{class:"check"},h("input",{type:"checkbox",id:"dat",checked:!!c.descontarAtrasos,disabled:ro,onchange:e=>setCfg({descontarAtrasos:e.target.checked})}),"Descontar atrasos e saídas antecipadas acima da tolerância"),
+      h("p",{class:"note"},"A CLT pede no mínimo 50% de adicional e tolera até 10 minutos por dia de diferença. O divisor 220 vale para jornada de 44h semanais. Convenção coletiva da sua região pode prever valores maiores.")));
+
+  const fer=[...c.feriados].sort((a,b)=>a.data.localeCompare(b.data));
+  const feriados=h("div",{class:"panel"},h("div",{class:"panel-h"},h("h2",null,"Feriados"),h("span",{class:"note"},"Horas trabalhadas nesses dias valem "+c.he100+"% a mais")),
+    h("div",{class:"panel-b"},
+      fer.length?fer.map(x=>h("div",{class:"hol"},h("span",{class:"d num"},fmtData(x.data)+"/"+x.data.slice(2,4)),h("span",{class:"n"},x.nome||"Feriado"),h("button",{class:"btn sm ghost danger",disabled:ro,onclick:()=>setCfg({feriados:c.feriados.filter(y=>!(y.data===x.data&&y.nome===x.nome))})},"Remover"))):h("p",{class:"note"},"Nenhum feriado cadastrado."),
+      h("div",{class:"bar",style:"margin-top:12px"},
+        h("input",{type:"date",id:"fd","aria-label":"Data do feriado",disabled:ro}),
+        h("input",{type:"text",id:"fnm",class:"grow","aria-label":"Nome do feriado",placeholder:"Ex.: Aniversário da cidade",disabled:ro}),
+        h("button",{class:"btn",disabled:ro,onclick:()=>{const d=document.getElementById("fd").value;const n=document.getElementById("fnm").value.trim();if(!d)return;setCfg({feriados:c.feriados.filter(y=>y.data!==d).concat([{data:d,nome:n||"Feriado"}])})}},"Adicionar feriado")),
+      h("p",{class:"note",style:"margin-top:8px"},"A lista já traz os feriados nacionais e o 2 de Julho da Bahia. Inclua os feriados do município de cada obra.")));
+  return h("section",{style:"display:grid;gap:16px"},
+    ro?h("div",{class:"banner"},"Só quem edita esta página pode mudar as regras. Você pode consultar."):null,
+    h("div",{class:"rules"},jornada,calc),feriados);
+}
+
+/* ---------- extras do painel ---------- */
+function gpsRow(p){
+  if(!p||(p.status&&p.status!=="presente"))return null;
+  return h("div",{class:"times gpsrow"},["ent","alm","vol","sai"].map(k=>{const g=gpsDe(p,k);if(!g)return h("span",{class:"gps"},"");const l=mapaLink(g.g);return l?h("a",{class:"gps "+g.cls,href:l,target:"_blank",rel:"noopener",title:"Ver no mapa onde a pessoa estava"},g.txt):h("span",{class:"gps "+g.cls},g.txt)}));
+}
+function copiarTexto(t,btn){
+  const falha=()=>{S.copyText=t;agendar()};
+  try{navigator.clipboard.writeText(t).then(()=>{if(btn)btn.textContent="Copiado!"},falha)}catch(e){falha()}
+}
+function linhaLocal(id,o){
+  const tem=o.lat!==""&&o.lat!=null&&isFinite(parseFloat(o.lat));
+  const ro=!S.canEdit;
+  return h("div",{class:"line"},
+    h("input",{type:"text",id:"ol-"+id,"aria-label":"Localização da obra",placeholder:"Local no mapa, ex.: -14.1234, -38.9876",value:tem?o.lat+", "+o.lng:"",disabled:ro,onchange:e=>{
+      const v=e.target.value.trim();const m=v.match(/(-?\d+\.\d+)\s*[,; ]\s*(-?\d+\.\d+)/);
+      if(!v)setObra(id,Object.assign({},o,{lat:"",lng:""}));
+      else if(m)setObra(id,Object.assign({},o,{lat:m[1],lng:m[2]}));
+      else{S.erro="Não entendi a localização. Cole no formato -14.1234, -38.9876 (com ponto, como o Google Maps mostra).";agendar()}}}),
+    h("button",{class:"btn sm",disabled:ro,onclick:()=>{
+      if(!navigator.geolocation){S.erro="Este aparelho não tem GPS.";return agendar()}
+      S.aviso="Pegando sua localização…";agendar();
+      navigator.geolocation.getCurrentPosition(p=>{S.aviso="";setObra(id,Object.assign({},o,{lat:p.coords.latitude.toFixed(6),lng:p.coords.longitude.toFixed(6)}))},
+        ()=>{S.aviso="";S.erro="Não consegui pegar a localização. Permita o acesso à localização no navegador.";agendar()},{enableHighAccuracy:true,timeout:15000});
+    }},"Usar onde estou agora"),
+    h("label",{class:"field",style:"flex:0 0 100px;min-width:0"},h("span",null,"Raio (m)"),h("input",{type:"number",id:"or-"+id,min:"50",step:"50",value:o.raio||300,disabled:ro,onchange:e=>setObra(id,Object.assign({},o,{raio:String(num(e.target.value,300))}))})),
+    tem?h("a",{class:"btn sm ghost",href:mapaLink({lat:o.lat,lng:o.lng}),target:"_blank",rel:"noopener"},"Ver no mapa"):h("span",{class:"pill warn"},"Sem local: o GPS não é conferido"));
+}
+function linhaLink(id,f,up){
+  const link=linkEquipe(id);
+  const primeiro=String(f.nome||"").replace(/\(.*?\)/g,"").trim().split(/\s+/)[0]||"";
+  const msg="Olá, "+primeiro+"! Este é o seu link para bater o ponto na CB Construtora. Abra quando chegar, sair para o almoço, voltar e ir embora, e toque no botão grande: "+link;
+  return h("div",{class:"line"},
+    h("input",{type:"tel",id:"ft-"+id,"aria-label":"WhatsApp com DDD",placeholder:"WhatsApp com DDD",value:f.telefone||"",disabled:!S.canEdit,onchange:e=>up({telefone:e.target.value.trim()})}),
+    h("a",{class:"btn sm",href:zap(f.telefone,msg),target:"_blank",rel:"noopener"},"Enviar link no WhatsApp"),
+    h("button",{class:"btn sm ghost",onclick:e=>copiarTexto(link,e.currentTarget)},"Copiar link"));
+}
+function painelLink(){
+  const geral=linkEquipe("");
+  return h("div",{class:"panel"},
+    h("div",{class:"panel-h"},h("h2",null,"Link da equipe"),h("div",{class:"bar"},
+      h("a",{class:"btn primary",href:zap("","Link para bater o ponto na CB Construtora: "+geral),target:"_blank",rel:"noopener"},"Mandar no WhatsApp"),
+      h("button",{class:"btn",onclick:e=>copiarTexto(geral,e.currentTarget)},"Copiar link"))),
+    h("div",{class:"panel-b"},h("p",{class:"note"},"Link geral: ",h("a",{href:geral,target:"_blank",rel:"noopener"},geral),". Quem abre escolhe a obra e o próprio nome. O ideal é mandar a cada pessoa o link pessoal (botão em cada nome abaixo): ele já abre com o nome dela e só tem um botão para tocar.")));
+}
+function barraStatus(){
+  const t=S.atualizadoEm;
+  return h("div",{class:"bar status"},
+    h("span",{class:"note grow"},S.salvando?"Salvando na planilha…":t?"Dados da planilha atualizados às "+pad(t.getHours())+":"+pad(t.getMinutes()):"Carregando…"),
+    h("a",{class:"btn sm ghost",href:linkEquipe(""),target:"_blank",rel:"noopener"},"Abrir a tela da equipe"),
+    h("button",{class:"btn sm",onclick:()=>carregar(true),disabled:!!S.atualizando},S.atualizando?"Atualizando…":"Atualizar"),
+    h("button",{class:"btn sm ghost",onclick:sair},"Sair"));
+}
+function vLogin(){
+  return h("section",{class:"panel",style:"max-width:440px;margin:24px auto;width:100%"},
+    h("div",{class:"panel-h"},h("h2",null,"Entrar no painel do gestor")),
+    h("form",{class:"panel-b form",onsubmit:e=>{e.preventDefault();const v=document.getElementById("senha").value;if(v)entrar(v)}},
+      h("label",{class:"field"},h("span",null,"Senha do gestor"),h("input",{type:"password",id:"senha",autocomplete:"current-password",required:true})),
+      S.erroLogin?h("div",{class:"banner bad"},S.erroLogin):null,
+      h("button",{class:"btn primary",type:"submit",disabled:!!S.entrando},S.entrando?"Entrando…":"Entrar"),
+      h("p",{class:"note"},"É a senha que você colocou no script da planilha (SENHA_GESTOR). Ela fica guardada neste aparelho até você tocar em Sair.")));
+}
+function vSemConfig(){
+  return h("section",{class:"panel",style:"max-width:640px;margin:24px auto;width:100%"},
+    h("div",{class:"panel-h"},h("h2",null,"Falta ligar o site à planilha")),
+    h("div",{class:"panel-b form"},
+      h("p",null,"Abra o arquivo config.js no GitHub e cole a URL do App da Web do Google Apps Script no lugar de COLE_AQUI_A_URL_DO_APPS_SCRIPT."),
+      h("p",{class:"note"},"O passo a passo completo está no README do repositório.")));
+}
+
+iniciar();
+</script>
+</body>
+</html>

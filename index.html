@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7BD11">
+<title>CB Construtora · Bater ponto</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* Tela única para o celular do trabalhador: poucos textos, botões enormes. Tema único (claro) por escolha: amarelo CB + preto. */
+:root{
+  --amarelo:#F7BD11; --preto:#141414; --vermelho:#E52421; --branco:#FFFFFF; --fundo:#FFF8E1; --cinza:#5B5B5B; --linha:#E8DDB8;
+  --verde:#1E8A4C; --verde-bg:#E2F4E9; --laranja:#B25E00; --laranja-bg:#FFF0D6;
+  --display:"Montserrat","Arial Black",sans-serif; --corpo:"Barlow","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--fundo);color:var(--preto);font-family:var(--corpo);font-size:18px;line-height:1.35;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--preto);outline-offset:3px}
+.topo{background:var(--amarelo);padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;display:flex;align-items:center;gap:12px}
+.topo img{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px var(--preto)}
+.topo b{font-family:var(--display);font-weight:900;font-size:20px;text-transform:uppercase;line-height:1}
+.topo small{display:block;font-weight:700;font-size:14px;margin-top:3px}
+.faixa{height:7px;background:repeating-linear-gradient(-45deg,var(--preto) 0 12px,var(--amarelo) 12px 24px)}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-weight:900;font-size:28px;line-height:1.1;margin:6px 0 2px;text-wrap:balance}
+.sub{color:var(--cinza);font-weight:600;margin:0}
+.lista{display:grid;gap:10px}
+.opcao{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--branco);border:2px solid var(--linha);border-radius:16px;padding:16px 16px;min-height:72px}
+.opcao:active{transform:scale(.99);border-color:var(--preto)}
+.opcao .ini{flex:0 0 48px;height:48px;border-radius:50%;background:var(--amarelo);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:20px}
+.opcao .txt b{display:block;font-size:21px;font-weight:700;line-height:1.15}
+.opcao .txt span{font-size:15px;color:var(--cinza);font-weight:600}
+.cartao{background:var(--branco);border:2px solid var(--linha);border-radius:20px;padding:20px;display:grid;gap:16px}
+.ola{font-family:var(--display);font-weight:900;font-size:30px;line-height:1.05;margin:0}
+.obra{font-weight:700;color:var(--cinza)}
+.grande{width:100%;border:none;border-radius:22px;background:var(--preto);color:var(--amarelo);padding:26px 16px;display:grid;justify-items:center;gap:8px;font-family:var(--display);font-weight:900;font-size:30px;letter-spacing:.01em;text-transform:uppercase;box-shadow:0 6px 0 #000}
+.grande svg{width:56px;height:56px}
+.grande small{font-family:var(--corpo);font-weight:700;font-size:16px;text-transform:none;color:var(--branco);opacity:.85;letter-spacing:0}
+.grande:active{transform:translateY(4px);box-shadow:0 2px 0 #000}
+.grande:disabled{opacity:.55}
+.secundario{width:100%;border:2px solid var(--preto);background:var(--branco);border-radius:16px;padding:14px;font-weight:700;font-size:18px}
+.linkbtn{background:none;border:none;color:var(--cinza);font-weight:700;text-decoration:underline;padding:10px;font-size:16px}
+.dia{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dia div{background:var(--fundo);border-radius:12px;padding:8px 4px;text-align:center}
+.dia span{display:block;font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase}
+.dia b{font-size:20px;font-variant-numeric:tabular-nums}
+.dia .feito{background:var(--verde-bg)}
+.ok{background:var(--verde);color:var(--branco);border-radius:24px;padding:28px 20px;text-align:center;display:grid;gap:8px;justify-items:center}
+.ok svg{width:84px;height:84px}
+.ok .t{font-family:var(--display);font-weight:900;font-size:30px;text-transform:uppercase;line-height:1.05}
+.ok .h{font-family:var(--display);font-weight:900;font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.ok p{margin:0;font-weight:600;font-size:19px}
+.alerta{background:var(--laranja-bg);color:var(--laranja);border-radius:14px;padding:12px 14px;font-weight:700}
+.erro{background:#FBE3E1;color:#9E1E18;border-radius:14px;padding:14px;font-weight:700}
+.centro{text-align:center}
+.carregando{display:grid;place-items:center;gap:12px;padding:40px 0;color:var(--cinza);font-weight:700}
+.roda{width:44px;height:44px;border-radius:50%;border:5px solid var(--linha);border-top-color:var(--preto);animation:gira 0.9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.roda{animation-duration:3s}}
+.mais{margin-top:6px}
+.pendente{background:var(--laranja-bg);color:var(--laranja);border-radius:14px;padding:12px 14px;font-weight:700;font-size:16px}
+</style>
+</head>
+<body>
+<header class="topo"><img src="assets/logo.png" alt="CB Construtora" width="52" height="52"><div><b>Bater ponto</b><small>CB Construtora</small></div></header>
+<div class="faixa" aria-hidden="true"></div>
+<main id="app"><div class="carregando"><div class="roda"></div>Abrindo…</div></main>
+
+<script>
+"use strict";
+const API=(window.CB_CONFIG&&window.CB_CONFIG.API_URL)||"";
+const ICONES={
+  ent:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>',
+  alm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 3 3v8"/><path d="M10 3v7a3 3 0 0 1-3 3"/><path d="M7 3v6"/><path d="M17 21V3c-2 1-3 4-3 7s1 4 3 4"/></svg>',
+  vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6"/></svg>',
+  sai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>'
+};
+const ACOES={ent:["Cheguei","Registrar entrada"],alm:["Saí para o almoço","Pausa do almoço"],vol:["Voltei do almoço","Volta ao trabalho"],sai:["Fui embora","Encerrar o dia"]};
+const NOMES={ent:"Entrada",alm:"Almoço",vol:"Volta",sai:"Saída"};
+
+const S={tela:"carregando",obras:[],equipe:[],obraSel:null,pessoa:null,status:null,res:null,erro:"",mostrarTodos:false,pendentes:[]};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+S.pendentes=LS.get("cb-pendentes",[]);
+
+function h(tag,props,...kids){
+  const el=document.createElement(tag);
+  if(props)for(const [k,v] of Object.entries(props)){
+    if(v==null||v===false)continue;
+    if(k==="class")el.className=v;
+    else if(k==="html")el.innerHTML=v; // usado só com os ícones fixos acima
+    else if(k.startsWith("on"))el.addEventListener(k.slice(2),v);
+    else if(k==="disabled")el.disabled=!!v;
+    else el.setAttribute(k,v);
+  }
+  for(const c of kids.flat(5)){if(c==null||c===false)continue;el.append(c instanceof Node?c:document.createTextNode(String(c)))}
+  return el;
+}
+const icone=n=>h("span",{"aria-hidden":"true",html:ICONES[n],style:"display:contents"});
+const iniciais=n=>String(n||"?").replace(/\(.*?\)/g,"").trim().split(/\s+/).slice(0,2).map(p=>p[0]||"").join("").toUpperCase()||"?";
+const pad=n=>String(n).padStart(2,"0");
+const agoraLocal=()=>{const d=new Date();return{data:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),hora:pad(d.getHours())+":"+pad(d.getMinutes())}};
+
+async function api(action,dados){
+  if(!API||API.indexOf("COLE")>=0)throw new Error("config");
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),25000);
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action},dados||{})),signal:ctrl.signal});
+    const j=await r.json();
+    return j;
+  }finally{clearTimeout(t)}
+}
+function gps(){
+  return new Promise(res=>{
+    if(!navigator.geolocation)return res(null);
+    let feito=false;const fim=v=>{if(!feito){feito=true;res(v)}};
+    setTimeout(()=>fim(null),15000);
+    navigator.geolocation.getCurrentPosition(p=>fim({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),()=>fim(null),{enableHighAccuracy:true,timeout:14000,maximumAge:60000});
+  });
+}
+
+/* ---------- fluxo ---------- */
+async function iniciar(){
+  const q=new URLSearchParams(location.search);
+  const p=q.get("p");
+  if(p){LS.set("cb-eu",{id:p});history.replaceState(null,"",location.pathname)}
+  enviarPendentes();
+  const eu=LS.get("cb-eu",null);
+  if(eu&&eu.id){await carregarStatus(eu.id);return}
+  await carregarLista();
+}
+async function carregarLista(){
+  S.tela="carregando";render();
+  try{
+    const j=await api("inicio");
+    if(!j.ok)throw new Error(j.erro);
+    S.obras=j.obras;S.equipe=j.equipe;
+    if(S.obras.length===1){S.obraSel=S.obras[0].id;S.tela="nome"}else S.tela="obra";
+  }catch(e){S.erro=e.message==="config"?"O site ainda não foi ligado à planilha. Avise o gestor.":"Sem internet ou o sistema não respondeu. Tente de novo.";S.tela="erro";S.voltar=carregarLista}
+  render();
+}
+async function carregarStatus(id){
+  S.tela="carregando";render();
+  try{
+    const j=await api("status",{funcId:id});
+    if(!j.ok){if(j.naoEncontrado){LS.set("cb-eu",null);return carregarLista()}throw new Error(j.erro)}
+    S.pessoa=j.pessoa;S.status=j.ponto;LS.set("cb-eu",{id:j.pessoa.id,nome:j.pessoa.nome,obraId:j.pessoa.obraId});S.obraSel=(j.ponto&&j.ponto.obraId)||LS.get("cb-obra",null)||j.pessoa.obraId;
+    S.tela="acao";
+  }catch(e){
+    // sem internet: ainda dá para registrar, fica guardado no celular
+    const eu=LS.get("cb-eu",{});
+    if(eu.nome){S.pessoa={id:eu.id,nome:eu.nome,obraId:eu.obraId};S.status=null;S.obraSel=LS.get("cb-obra",eu.obraId);S.semNet=true;S.tela="acao"}
+    else{S.erro=e.message==="config"?"O site ainda não foi ligado à planilha. Avise o gestor.":"Sem internet ou o sistema não respondeu. Tente de novo.";S.tela="erro";S.voltar=()=>carregarStatus(id)}
+  }
+  render();
+}
+function escolherPessoa(f){
+  LS.set("cb-eu",{id:f.id,nome:f.nome,obraId:f.obraId});
+  if(S.obraSel)LS.set("cb-obra",S.obraSel);
+  carregarStatus(f.id);
+}
+function trocar(){LS.set("cb-eu",null);LS.set("cb-obra",null);S.pessoa=null;S.status=null;S.obraSel=null;S.mostrarTodos=false;carregarLista()}
+function proximo(st){
+  if(!st||!st.ent)return"ent";
+  if(!st.alm)return"alm";
+  if(!st.vol)return"vol";
+  if(!st.sai)return"sai";
+  return null;
+}
+async function bater(tipoForcado){
+  const tipo=tipoForcado||proximo(S.status);
+  S.tela="enviando";S.msgEnvio="Pegando sua localização…";render();
+  const pos=await gps();
+  S.msgEnvio="Enviando…";render();
+  const dados={funcId:S.pessoa.id,obraId:S.obraSel||S.pessoa.obraId,tipo:tipoForcado||"",ua:navigator.userAgent};
+  if(pos){dados.lat=pos.lat;dados.lng=pos.lng;dados.acc=pos.acc}
+  try{
+    const j=await api("checkin",dados);
+    if(!j.ok){S.erro=j.erro||"Não deu certo. Tente de novo.";S.tela="erro";S.voltar=()=>carregarStatus(S.pessoa.id);render();return}
+    S.res=j;S.status=j.ponto;S.semNet=false;S.tela="feito";
+  }catch(e){
+    const t=agoraLocal();
+    const tp=tipo||"ent";
+    Object.assign(dados,{offline:true,dataCliente:t.data,horaCliente:t.hora,tipo:tipoForcado||"",tipoEsperado:tp});
+    S.pendentes.push(dados);LS.set("cb-pendentes",S.pendentes);
+    S.status=Object.assign({},S.status||{}, {[tp]:t.hora});
+    S.res={offline:true,rotulo:ACOES[tp][0],hora:t.hora,nome:S.pessoa.nome,semGps:!pos};
+    S.tela="feito";
+  }
+  render();
+  clearTimeout(S.timerVolta);
+  S.timerVolta=setTimeout(()=>{if(S.tela==="feito"){S.tela="acao";render()}},12000);
+}
+let enviando=false;
+async function enviarPendentes(){
+  if(enviando||!S.pendentes.length)return;
+  enviando=true;
+  try{
+    while(S.pendentes.length){
+      const d=S.pendentes[0];
+      let j;try{j=await api("checkin",d)}catch(e){break}
+      S.pendentes.shift();LS.set("cb-pendentes",S.pendentes);
+      if(j&&j.ok&&S.pessoa&&j.ponto&&d.funcId===S.pessoa.id)S.status=j.ponto;
+    }
+  }finally{enviando=false;render()}
+}
+window.addEventListener("online",enviarPendentes);
+setInterval(enviarPendentes,60000);
+
+/* ---------- telas ---------- */
+function render(){
+  const app=document.getElementById("app");
+  const out=[];
+  if(S.pendentes.length&&S.tela!=="feito")out.push(h("div",{class:"pendente"},S.pendentes.length===1?"1 registro guardado no celular. Vai ser enviado quando a internet voltar.":S.pendentes.length+" registros guardados no celular. Vão ser enviados quando a internet voltar."));
+  switch(S.tela){
+    case "carregando":out.push(h("div",{class:"carregando"},h("div",{class:"roda"}),"Carregando…"));break;
+    case "enviando":out.push(h("div",{class:"carregando"},h("div",{class:"roda"}),S.msgEnvio||"Enviando…"));break;
+    case "erro":out.push(h("div",{class:"erro",role:"alert"},S.erro),h("button",{class:"secundario",onclick:()=>S.voltar?S.voltar():iniciar()},"Tentar de novo"));break;
+    case "obra":
+      out.push(h("h1",null,"Em qual obra você está hoje?"));
+      out.push(h("div",{class:"lista"},S.obras.map(o=>h("button",{class:"opcao",onclick:()=>{S.obraSel=o.id;S.tela="nome";render()}},
+        h("span",{class:"ini","aria-hidden":"true"},iniciais(o.nome)),h("span",{class:"txt"},h("b",null,o.nome),o.endereco?h("span",null,o.endereco):null)))));
+      if(!S.obras.length)out.push(h("p",{class:"sub"},"Nenhuma obra cadastrada. Avise o gestor."));
+      break;
+    case "nome":{
+      const obra=S.obras.find(o=>o.id===S.obraSel);
+      const daObra=S.equipe.filter(f=>f.obraId===S.obraSel);
+      const outros=S.equipe.filter(f=>f.obraId!==S.obraSel);
+      out.push(h("h1",null,"Qual é o seu nome?"));
+      if(obra)out.push(h("p",{class:"sub"},"Obra: "+obra.nome));
+      const lista=(S.mostrarTodos||!daObra.length)?daObra.concat(outros):daObra;
+      out.push(h("div",{class:"lista"},lista.map(f=>h("button",{class:"opcao",onclick:()=>escolherPessoa(f)},
+        h("span",{class:"ini","aria-hidden":"true"},iniciais(f.nome)),h("span",{class:"txt"},h("b",null,f.nome),h("span",null,f.funcao||""))))));
+      if(!S.mostrarTodos&&daObra.length&&outros.length)out.push(h("button",{class:"secundario mais",onclick:()=>{S.mostrarTodos=true;render()}},"Não achei meu nome"));
+      if(S.obras.length>1)out.push(h("button",{class:"linkbtn",onclick:()=>{S.tela="obra";S.mostrarTodos=false;render()}},"‹ Voltar e escolher outra obra"));
+      break;
+    }
+    case "acao":{
+      const st=S.status;const prox=proximo(st);
+      const primeiro=String(S.pessoa.nome||"").replace(/\(.*?\)/g,"").trim().split(/\s+/)[0];
+      const obra=S.obras.find(o=>o.id===S.obraSel);
+      const card=h("div",{class:"cartao"},
+        h("div",null,h("p",{class:"ola"},"Olá, "+primeiro+"!"),obra?h("div",{class:"obra"},obra.nome):null),
+        h("div",{class:"dia","aria-label":"Seu dia hoje"},["ent","alm","vol","sai"].map(k=>h("div",{class:st&&st[k]?"feito":null},h("span",null,NOMES[k]),h("b",null,(st&&st[k])||"—")))),
+        prox?h("button",{class:"grande",onclick:()=>bater()},icone(prox),ACOES[prox][0],h("small",null,"Toque para registrar agora")):h("div",{class:"ok"},icone("ok"),h("div",{class:"t"},"Dia encerrado"),h("p",null,"Bom descanso!")),
+        prox==="alm"?h("button",{class:"secundario",onclick:()=>bater("sai")},"Fui embora sem almoçar"):null);
+      out.push(card);
+      if(S.semNet)out.push(h("p",{class:"sub centro"},"Sem internet agora. Se você tocar, o registro fica guardado no celular."));
+      out.push(h("button",{class:"linkbtn",onclick:trocar},"Não é você? Trocar de pessoa"));
+      if(!obra&&S.obras.length===0)carregarObrasSilencioso();
+      break;
+    }
+    case "feito":{
+      const r=S.res||{};
+      out.push(h("div",{class:"ok",role:"status"},icone("ok"),h("div",{class:"t"},r.repetido?"Já estava registrado":(r.rotulo||"Registrado")),h("div",{class:"h"},r.hora||""),h("p",null,r.nome||"")));
+      if(r.offline)out.push(h("div",{class:"alerta"},"Sem internet. O registro ficou guardado no celular e vai ser enviado sozinho quando a internet voltar."));
+      else if(r.longe)out.push(h("div",{class:"alerta"},"Você parece estar longe da obra. O ponto foi registrado e o gestor vai conferir."));
+      else if(r.semGps)out.push(h("div",{class:"alerta"},"Não consegui pegar sua localização. O ponto foi registrado. Da próxima vez, permita a localização quando o celular perguntar."));
+      out.push(h("button",{class:"secundario",onclick:()=>{S.tela="acao";render()}},"Pronto"));
+      break;
+    }
+  }
+  app.replaceChildren(...out);
+}
+let obrasPedidas=false;
+async function carregarObrasSilencioso(){
+  if(obrasPedidas)return;obrasPedidas=true;
+  try{const j=await api("inicio");if(j.ok){S.obras=j.obras;S.equipe=j.equipe;render()}}catch(e){}
+}
+iniciar();
+</script>
+</body>
+</html>

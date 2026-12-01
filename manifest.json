@@ -1,0 +1,12 @@
+{
+  "name": "CB Construtora · Bater ponto",
+  "short_name": "Ponto CB",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFF8E1",
+  "theme_color": "#F7BD11",
+  "icons": [
+    {"src": "assets/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/icone-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
